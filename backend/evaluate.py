@@ -116,22 +116,20 @@ def main():
     if rf_path.exists():
         rf_model = joblib.load(str(rf_path))
         from features import extract_url_features
-        _FEATURE_ORDER = list(results[0].keys())  # reuse order from ensemble
 
         def rf_predict(url):
-            from ensemble import _FEATURE_ORDER as FO, _predict_url_score
+            from ensemble import _predict_url_score
             score, _ = _predict_url_score(url)
             return score
 
         results.append(_evaluate_model("Random Forest Only", rf_predict, urls, true_labels, sample))
     else:
         logger.warning("RF model not found, using heuristic")
-        from ensemble import _heuristic_url_score, extract_url_features as _uf
         from features import extract_url_features
+        from ensemble import _heuristic_url_score
 
         def heur_predict(url):
             f = extract_url_features(url)
-            from ensemble import _heuristic_url_score
             return _heuristic_url_score(f)
 
         results.append(_evaluate_model("Heuristic Only", heur_predict, urls, true_labels, sample))

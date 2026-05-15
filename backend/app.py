@@ -49,10 +49,10 @@ limiter = Limiter(
     storage_uri="memory://",
 )
 
-# Auth & DB
-init_auth(app)
+# Auth & DB — init_db MUST run before init_auth so tables exist before seeding
 with app.app_context():
     init_db()
+init_auth(app)
 
 _start_time = datetime.now(timezone.utc)
 

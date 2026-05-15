@@ -169,7 +169,7 @@ def build_model():
         from xgboost import XGBClassifier
         xgb = XGBClassifier(
             n_estimators=200, max_depth=8, learning_rate=0.1,
-            eval_metric="logloss", use_label_encoder=False,
+            eval_metric="logloss",
             n_jobs=-1, random_state=42, verbosity=0,
         )
     except ImportError:

@@ -147,7 +147,7 @@ def extract_url_features(url: str) -> dict:
     subdomain = ext.subdomain or ""
     domain_name = ext.domain or ""
     tld = ext.suffix or ""
-    registered_domain = ext.registered_domain or ""
+    registered_domain = ext.top_domain_under_public_suffix or ""
 
     # ── 1. Lexical features ───────────────────────────────────────────────────
     features["url_length"]          = len(url)

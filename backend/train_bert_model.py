@@ -191,8 +191,8 @@ def train_model(
     model = DistilBertForSequenceClassification.from_pretrained(
         "distilbert-base-uncased",
         num_labels=2,
-        hidden_dropout_prob=0.3,
-        attention_probs_dropout_prob=0.3,
+        seq_classif_dropout=0.3,
+        dropout=0.3,
     )
     model.to(device)
 

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhishGuard Pro</title>
+  <style>
+    :root {
+      --bg:        #080c14;
+      --bg-card:   #0d1424;
+      --bg-el:     #111827;
+      --accent:    #4f8ef7;
+      --purple:    #8b5cf6;
+      --green:     #10b981;
+      --amber:     #f59e0b;
+      --red:       #ef4444;
+      --text:      #f0f4ff;
+      --muted:     #8fa3c8;
+      --border:    rgba(79,142,247,0.15);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 380px;
+      min-height: 480px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #0d1a35, #111827);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo { font-size: 24px; }
+    .header-text { flex: 1; overflow: hidden; }
+    .header-title { font-weight: 800; font-size: 14px; letter-spacing: -0.3px; }
+    .header-url {
+      font-size: 11px; color: var(--muted);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      font-family: 'Courier New', monospace;
+      margin-top: 2px;
+    }
+
+    .section { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+    .section-label {
+      font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.8px; color: var(--muted); margin-bottom: 10px;
+    }
+
+    /* Verdict circle */
+    .verdict-circle-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 0;
+    }
+    .verdict-svg { width: 110px; height: 110px; }
+    .verdict-text {
+      text-anchor: middle;
+      dominant-baseline: middle;
+      font-family: inherit;
+    }
+    .verdict-label {
+      margin-top: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    /* Risk badge */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 8px; border-radius: 20px;
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .badge-phishing  { background: rgba(239,68,68,0.15);  color: #ff6b6b; border: 1px solid rgba(239,68,68,0.3); }
+    .badge-safe      { background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+    .badge-suspicious{ background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
+    .badge-critical  { background: rgba(239,68,68,0.25);  color: #fca5a5; border: 1px solid rgba(239,68,68,0.5); }
+
+    /* Score bars */
+    .score-row { margin-bottom: 10px; }
+    .score-row-header { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 11px; color: var(--muted); }
+    .bar-track { background: rgba(255,255,255,0.06); height: 5px; border-radius: 3px; overflow: hidden; }
+    .bar-fill  { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+
+    /* Reasons */
+    .reason-item {
+      display: flex; align-items: flex-start; gap: 8px;
+      font-size: 12px; color: var(--muted);
+      padding: 7px 10px; margin-bottom: 4px;
+      background: rgba(255,255,255,0.03);
+      border-radius: 6px;
+      border-left: 2px solid var(--red);
+    }
+    .reason-icon { flex-shrink: 0; }
+
+    /* History */
+    .history-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(79,142,247,0.07);
+    }
+    .history-item:last-child { border-bottom: none; }
+    .history-url {
+      flex: 1; font-size: 11px; color: var(--muted);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      font-family: 'Courier New', monospace;
+    }
+
+    /* Buttons */
+    .btn {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      width: 100%; padding: 11px; border: none; border-radius: 8px;
+      cursor: pointer; font-size: 13px; font-weight: 700;
+      transition: all 0.2s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #4f8ef7, #8b5cf6);
+      color: white;
+      box-shadow: 0 4px 14px rgba(79,142,247,0.3);
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(79,142,247,0.4); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .btn-ghost {
+      background: rgba(79,142,247,0.08); color: var(--accent);
+      border: 1px solid rgba(79,142,247,0.25);
+    }
+    .btn-ghost:hover { background: rgba(79,142,247,0.15); }
+
+    .actions { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; }
+
+    .spinner {
+      width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white; border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .empty-state {
+      padding: 24px 16px; text-align: center; color: var(--muted); font-size: 12px;
+    }
+    .empty-icon { font-size: 32px; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo">🛡️</div>
+    <div class="header-text">
+      <div class="header-title">PhishGuard Pro</div>
+      <div class="header-url" id="current-url">Loading current tab…</div>
+    </div>
+  </div>
+
+  <div id="verdict-section" class="section">
+    <div class="section-label">Current Page</div>
+    <div id="verdict-content">
+      <div class="empty-state">
+        <div class="empty-icon">🔍</div>
+        <div>No scan result yet</div>
+        <div style="margin-top:4px">Click Scan Now to analyse this page</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="reasons-section" class="section" style="display:none">
+    <div class="section-label">Detection Reasons</div>
+    <div id="reasons-list"></div>
+  </div>
+
+  <div class="actions">
+    <button id="scan-btn" class="btn btn-primary">🚀 Scan Now</button>
+    <button id="dashboard-btn" class="btn btn-ghost">📊 Open Dashboard</button>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Recent Scans</div>
+    <div id="history-list">
+      <div class="empty-state" style="padding:8px 0">
+        <div style="font-size:11px">No recent scans</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
